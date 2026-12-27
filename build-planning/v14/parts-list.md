@@ -58,7 +58,7 @@ Buy about 10% extra. Check one of each at the dry fit.
 
 | Screw | Qty | Where |
 |---|---|---|
-| M5 x 8 | 102 | Side panels to the legs, uprights and base (36), corner brackets, bed gussets, cable post, XY joints, fan bar brackets |
+| M5 x 8 | 102 | Side panels to the legs, uprights and base (48), corner brackets, bed gussets, cable post, XY joints, fan bar brackets |
 | M5 x 10 | 52 | Motor mounts, Z screw supports, Z tensioners, screen bracket, Z carriage brackets |
 | M5 x 12 | 30 | Skirts, feet, stops, nut arms |
 | M5 x 16 | 8 | Into the tapped Y beam ends |
