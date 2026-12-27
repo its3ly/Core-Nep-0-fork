@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Core Nep 0 v14 working model</title>
+<meta name="claude:search" content="Interactive 3D model of the Core Nep 0 v14, a CoreXY 3D printer built from two Elegoo Neptune 4 Plus machines. Drag sliders to move X, Y and Z and watch the belts, pulleys and lead screws follow. Hide groups of parts, or tap one to see its name, size and where it comes from.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1b1d21,#eceef0);--soft:light-dark(#e6ebea,#262a2e);--mut:light-dark(#545b61,#a9b1b7);--teal:light-dark(#0f7565,#4cc9b3);--org:#e8590c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,output,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600}
+header{background:#e8590c;color:#1b0d04;padding:12px 20px;display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline}
+h1{margin:0;font-size:32px;line-height:1.05}header p{margin:0;font-weight:500}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:max(560px,calc(100dvh - 62px))}
+#view{position:relative;background:var(--soft);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px}
+#info{position:absolute;left:16px;bottom:16px;max-width:min(380px,calc(100% - 32px));background:var(--bg);padding:10px 14px;border-radius:6px}
+#info b{display:block;font-size:18px;line-height:1.2}#info span{display:block;color:var(--mut);font-size:15px}
+#side{padding:16px 20px;overflow:auto}
+h2{font-size:20px;margin:18px 0 6px}h2:first-child{margin-top:0}
+label.ax{display:grid;grid-template-columns:22px 1fr 74px;gap:10px;align-items:center;height:44px;font-weight:500}
+label.ax output{text-align:right;font-size:18px}
+input[type=range]{width:100%;height:44px;accent-color:var(--org);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font-size:16px;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:var(--soft);color:var(--ink);cursor:pointer}
+button.go{background:var(--teal);color:var(--bg)}
+button[aria-pressed=false]{background:none;box-shadow:inset 0 0 0 1px var(--soft);color:var(--mut);text-decoration:line-through}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+#side p,#side li{font-size:15px;margin:6px 0}#side ul{padding-left:18px;margin:0}
+@media(max-width:860px){main{display:block;height:auto}#view{height:62dvh;min-height:360px}#side{overflow:visible}h1{font-size:28px}}
+</style></head><body>
+<header><h1>Core Nep 0 v14</h1><p>Two Neptune 4 Plus printers, one CoreXY</p></header>
+<main><div id="view"><canvas id="c" aria-label="3D model of the printer. Drag to turn, scroll or pinch to zoom, tap a part for details."></canvas><div id="msg" role="status">Loading the model</div><div id="info" aria-live="polite" hidden><b></b><span></span><span></span></div></div>
+<div id="side">
+<h2>Move it</h2>
+<label class="ax" for="X">X<input id="X" type="range" min="-3" max="323" step="1" value="160"><output id="oX"></output></label>
+<label class="ax" for="Y">Y<input id="Y" type="range" min="-10" max="328" step="1" value="150"><output id="oY"></output></label>
+<label class="ax" for="Z">Z<input id="Z" type="range" min="0" max="375" step="1" value="190"><output id="oZ"></output></label>
+<div class="row"><button class="go" id="play">Run a demo</button><button id="front">Front</button><button id="rear">Rear</button><button id="top">Top</button><button id="under">Under</button></div>
+<h2>Show or hide</h2><div class="row" id="cats"></div>
+<h2>What is still a guess</h2>
+<ul><li>Rear fan bar: its size is scaled from a drawing, and its screw holes are a guess. Measure it before printing the brackets.</li><li>Nozzle height below the head mount: 70 mm, give or take 4. The mount has slots to cover that.</li><li>Head shape: the outside size comes from the Neptune 3 Pro, which has the same style of head.</li><li>The bare X profile must be at least 455 mm long. The 540 you measured may include its end brackets.</li><li>Main board and screen use sizes published for the smaller Neptune 4.</li><li>The bed power board size is scaled from a drawing.</li><li>Wires show routes only. Have someone qualified check the mains wiring.</li></ul>
+<p>Checked in the model: no solid parts touch across the X and Y travel with the bed fully up, or through the full Z travel. The X and Y system is the Duender design by Irbis3D, and the bed rides on two MGN12H rails. Real fit is not tested, and strength is only estimated for the Z carriage brackets.</p>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),view=$('view'),msg=$('msg'),T=window.THREE;
+const fail=t=>{msg.hidden=false;msg.style.display='grid';msg.textContent=t};
+const start=async()=>{
+ if(!T)return fail('The 3D library did not load. Check the connection and reload.');
+ let ren;try{ren=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return fail('This browser cannot show 3D graphics (WebGL is off).')}
+ ren.outputEncoding=T.sRGBEncoding;ren.setPixelRatio(Math.min(devicePixelRatio,2));
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,20,8000),ctl=new T.OrbitControls(cam,$('c'));
+ cam.up.set(0,0,1);const mid=new T.Vector3(-282,202,310);
+ scene.add(new T.HemisphereLight(0xffffff,0x8a8f96,.75));
+ const key=new T.DirectionalLight(0xffffff,.65);cam.add(key);key.position.set(300,500,400);scene.add(cam);
+ const res=await fetch('printer.json');if(!res.ok)throw Error('model file '+res.status);
+ const data=await res.json();
+ const buf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+ const geos=data.filter(d=>d.mesh).map(d=>{
+  const p=new Int16Array(buf(d.mesh[0])),raw=buf(d.mesh[1]),n=p.length/3,ix=n<65536?new Uint16Array(raw):new Uint32Array(raw),f=new Float32Array(p.length);
+  for(let i=0;i<p.length;i++)f[i]=p[i]*.025;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(f,3));g.setIndex(new T.BufferAttribute(ix,1));return g});
+ const parts=data.filter(d=>d.n),grp={},mats={},cats={},spin=[],lines=[],pick=[];
+ for(const k of['fixed','gantry','head','bed']){grp[k]=new T.Group();scene.add(grp[k])}
+ const mat=(h,c)=>mats[h+c]??=new T.MeshPhongMaterial({color:new T.Color(h).convertSRGBToLinear(),flatShading:c!=='Wiring',shininess:c==='Frame'||c==='Motion'?50:14,specular:0x333333,side:c==='Belts'||c==='Wiring'?T.DoubleSide:T.FrontSide});
+ // belts are a flat ribbon and wires a tube, both redrawn from their path points
+ const pathGeo=(n,w)=>{const m=w?8:4,g=new T.BufferGeometry(),ix=[];for(let i=0;i<n-1;i++)for(let j=0;j<m;j++){const a=i*m+j,b=i*m+(j+1)%m;ix.push(a,b,a+m,b,b+m,a+m)}
+  g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*m*3),3));if(w)g.setAttribute('normal',new T.BufferAttribute(new Float32Array(n*m*3),3));g.setIndex(ix);return g};
+ const setPath=(g,P,w)=>{const a=g.attributes.position.array,N=g.attributes.normal?.array,m=w?8:4;let o=0;
+  let u=new T.Vector3(0,0,1);
+  P.forEach((p,i)=>{const q=P[Math.max(0,i-1)],r=P[Math.min(P.length-1,i+1)],t=new T.Vector3(r[0]-q[0],r[1]-q[1],r[2]-q[2]).normalize();
+   if(!w){const s=[t.y*.7,-t.x*.7];for(const[e,z]of[[1,-3],[1,3],[-1,3],[-1,-3]]){a[o++]=p[0]+s[0]*e;a[o++]=p[1]+s[1]*e;a[o++]=p[2]+z}}
+   else{let v=new T.Vector3().crossVectors(t,u);if(v.lengthSq()<1e-4)v.set(1,0,0);v.normalize();u=new T.Vector3().crossVectors(v,t).normalize();
+    for(let j=0;j<8;j++){const c=Math.cos(j*Math.PI/4),s=Math.sin(j*Math.PI/4);for(const k of['x','y','z']){const d=v[k]*c+u[k]*s;N[o]=d;a[o++]=p['xyz'.indexOf(k)]+d*w}}}});
+  g.attributes.position.needsUpdate=true;if(N)g.attributes.normal.needsUpdate=true;g.computeBoundingSphere()};
+ // screws and T-nuts are drawn as instances, one batch for each size and group
+ const batch={};
+ for(const d of parts){
+  let o;
+  if(d.k){const g=pathGeo(d.k[0].length,d.w);setPath(g,d.k[0],d.w);o=new T.Mesh(g,mat(d.h,d.c));if(d.k.length>1)lines.push({d,g});grp.fixed.add(o);o.userData.d=d;pick.push(o)}
+  else if(d.c==='Screws'){(batch[d.m+d.g]??=[]).push(d);continue}
+  else{o=new T.Mesh(geos[d.m],mat(d.h,d.c));
+   if(d.t){const t=d.t;if(d.r)o.position.set(t[3],t[7],t[11]);else{o.matrixAutoUpdate=false;o.matrix.set(...t,0,0,0,1)}}
+   if(d.r)spin.push({o,r:d.r});grp[d.g].add(o);o.userData.d=d;pick.push(o)}
+  (cats[d.c]??=[]).push(o)}
+ for(const l of Object.values(batch)){const o=new T.InstancedMesh(geos[l[0].m],mat(l[0].h,'Screws'),l.length),m=new T.Matrix4();l.forEach((d,i)=>o.setMatrixAt(i,m.set(...d.t,0,0,0,1)));o.frustumCulled=false;grp[l[0].g].add(o);o.userData.l=l;(cats.Screws??=[]).push(o);pick.push(o)}
+ let dirty=true;const pos={X:160,Y:150,Z:190};
+ const lerpKeys=(d,x,y,z)=>{const K=d.k;if(K.length===3)return K[0].map((p,i)=>p.map((v,j)=>v+(K[1][i][j]-v)*x/40+(K[2][i][j]-v)*y/40));
+  const t=Math.min(Math.max(z/55,0),6.999),i=Math.floor(t),f=t-i;return K[i].map((p,n)=>p.map((v,j)=>v+(K[i+1][n][j]-v)*f))};
+ const pose=()=>{const x=pos.X-160,y=pos.Y-185,z=385-pos.Z;
+  grp.gantry.position.y=y;grp.head.position.set(x,y,0);grp.bed.position.z=z;
+  for(const s of spin)s.o.rotation.z=s.r==='z'?z*Math.PI/4:x*s.r[0]+y*s.r[1];
+  for(const l of lines)setPath(l.g,lerpKeys(l.d,x,y,z),l.d.w);
+  for(const a of'XYZ'){$(a).value=pos[a];$('o'+a).textContent=Math.round(pos[a])+' mm'}dirty=true};
+ const look=(x,y,z)=>{const f=cam.aspect<1?Math.min(1.75,1/cam.aspect*1.05):1;ctl.target.copy(mid);cam.position.copy(mid).add(new T.Vector3(x,y,z).normalize().multiplyScalar(2050*f));ctl.update();dirty=true};
+ const size=()=>{const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true};
+ const ro=new ResizeObserver(size);ro.observe(view);size();look(.75,-1.35,.62);pose();
+ ctl.addEventListener('change',()=>dirty=true);
+ $('front').onclick=()=>look(0,-1,.18);$('rear').onclick=()=>look(-.7,1.35,.6);$('top').onclick=()=>look(0,-.02,1);$('under').onclick=()=>look(.5,-.8,-1);
+ // demo: a square, then a circle that climbs, then the bed drops
+ const path=[];const line=(a,b,s)=>{const n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/s));for(let i=1;i<=n;i++)path.push(a.map((v,j)=>v+(b[j]-v)*i/n))};
+ const stops=[[40,40,1],[280,40,1],[280,300,1],[40,300,1],[40,40,1],[270,165,1]];let prev=[160,150,190];for(const s of stops){line(prev,s,4);prev=s}
+ for(let i=0;i<=360;i++){const a=i*Math.PI/60;path.push([160+110*Math.cos(a),165+110*Math.sin(a),1+i/4])}line(path[path.length-1],[160,310,370],4);line([160,310,370],[160,150,190],4);
+ let run=-1;const stop=()=>{run=-1;$('play').textContent='Run a demo'};
+ $('play').onclick=()=>{if(run>=0)stop();else{run=0;$('play').textContent='Stop the demo'}};
+ for(const a of'XYZ')$(a).oninput=e=>{stop();pos[a]=+e.target.value;pose()};
+ const order=['Frame','Motion','Belts','Printed','Toolhead','Bed','Panels','Base','Electronics','Wiring','Screws'],label={Printed:'Printed parts',Motion:'Rails and motors',Panels:'Side panels',Base:'Skirts and deck'};
+ $('cats').innerHTML=order.filter(c=>cats[c]).map(c=>`<button id="cat-${c}" aria-pressed="true">${label[c]||c}</button>`).join('');
+ for(const c of order)if(cats[c])$('cat-'+c).onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);cats[c].forEach(o=>o.visible=on);dirty=true};
+ // tap a part
+ const ray=new T.Raycaster(),mark=new T.MeshBasicMaterial({color:0x19c3a6});let down,sel;
+ const clear=()=>{if(sel){sel.o.material=sel.m;sel=null}if(ghost){ghost.parent.remove(ghost);ghost=null}};let ghost=null;
+ $('c').addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ $('c').addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const b=$('c').getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  const h=ray.intersectObjects(pick.filter(o=>o.visible))[0];clear();dirty=true;$('info').hidden=!h;if(!h)return;
+  const d=h.object.userData.d||h.object.userData.l[h.instanceId];
+  if(h.object.userData.d){sel={o:h.object,m:h.object.material};h.object.material=mark}else{ghost=new T.Mesh(h.object.geometry,mark);ghost.matrixAutoUpdate=false;ghost.matrix.set(...d.t,0,0,0,1);ghost.scale.setScalar(1);h.object.parent.add(ghost)}
+  const[t,s,w]=$('info').children;t.textContent=d.n;s.textContent=d.d?d.d.join(' x ')+' mm':'';w.textContent=d.s});
+ msg.style.display='none';let last=0;
+ const tick=t=>{requestAnimationFrame(tick);if(run>=0){run+=Math.min(3,(t-last)/16);const p=path[Math.floor(run)];if(!p)stop();else{[pos.X,pos.Y,pos.Z]=p;pose()}}last=t;if(dirty){ren.render(scene,cam);dirty=false}};
+ requestAnimationFrame(tick)};
+start().catch(e=>fail('The model could not be loaded: '+e.message));
+}
+</script></body></html>
