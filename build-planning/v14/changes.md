@@ -29,7 +29,7 @@ v14 is v13 with rails on Z, a lighter X rail, full side panels and the stock rea
 
 ![Rear fan bar](fan-bar.png)
 
-**Its size is a guess from a drawing.** Elegoo publishes no dimensions, so the 320 x 66 x 42 mm shape was scaled from the 60 mm fan in the parts drawing. The outline and slot are stand-ins. Measure the real one before printing the two brackets. The brackets slide along the top bar, and their screw slots give 16 mm front to back.
+**Its size is a guess from a drawing.** Elegoo publishes no dimensions, so the 320 x 66 x 42 mm shape was scaled from the 60 mm fan in the parts drawing. The outline and slot are stand-ins. Measure the real one before printing the two brackets. A second scaling of the same drawing gave about 350 mm long with the outer screws 290 mm apart, against 260 mm in this model. There is room for a bar up to 370 mm long and for outer screws 260 to 310 mm apart, checked with the head at the back and the bed fully up. The brackets slide along the top bar, and their screw slots give 16 mm front to back.
 
 The bar uses two of its three stock M4 x 50 screws. In the model it clears the head by about 6 mm when the head is right at the back, and passes about 11 mm under the X beam.
 
