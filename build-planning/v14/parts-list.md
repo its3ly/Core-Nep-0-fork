@@ -74,7 +74,7 @@ Buy about 10% extra. Check one of each at the dry fit.
 | M3 x 30 | 14 + 8 | Joints and motor mounts, and bearing axles |
 | M3 x 20 | 2 | Front bearing axles |
 | M3 heat-set insert, 4 mm | 22 in all | |
-| M4 x 30 countersunk with M4 T-nut | 4 + 4 | Bed corners. One source lists M3, so match the holes in your bed |
+| M4 x 30 countersunk with M4 T-nut | 4 + 4 | Bed corners. The stock screws are M4 x 35, so check the length with your spacers |
 | M4 x 50 with lock nut | 2 + 2 | Rear fan bar. The screws are stock. They may need to be 55 mm, so check the length |
 
 ## Measure these first
@@ -82,7 +82,7 @@ Buy about 10% extra. Check one of each at the dry fit.
 1. **Bare X profile.** It must be at least 455 mm with its end brackets off. If it is shorter, the X beam needs a new 2020.
 2. **Neptune Y profiles.** All four, bare. Two become the Z uprights, and their length sets the thickness of the printed cap: 517 minus the upright length.
 3. **Rear fan bar.** Its length, depth and height, and where its three screw holes are.
-4. **Nozzle height.** From the nozzle tip up to the two upper mounting holes on the back of the head. v14 expects 70 mm, give or take 4.
+4. **Nozzle height.** From the nozzle tip up to the two upper mounting holes on the back of the head. v14 expects 70 mm, give or take 4. Elegoo's manual drawing suggests about 75.5, which is outside that range, so do not print the head mount until this is measured.
 5. **Main board holes, bed power board and power supply holes**, before printing their carriers.
 
 `measurements.md` lists every size found online, where it came from and how sure we are.
