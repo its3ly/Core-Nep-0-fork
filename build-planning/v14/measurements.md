@@ -36,7 +36,7 @@ Collected online on 27 December 2026, with more added on 29 December 2026. Nothi
 | Runout sensor | About 42 wide and 38 tall | Scaled from the [Neptune 4 Plus user manual V1.5](https://m.media-amazon.com/images/I/C1ET4wr73HL.pdf) | Rough. Not drawn in v14 |
 | Spool holder | Tube about 30.5 mm across with about 93 mm usable. Fixed by two M4 x 18 screws | [Neptune 4 Plus user manual V1.5](https://m.media-amazon.com/images/I/C1ET4wr73HL.pdf) and [Elegoo parts drawings](https://help.jaycar.co.nz/hc/en-us/article_attachments/51781538524569) | Likely. Not drawn in v14 |
 | Stock support struts | About 586 mm, eye to eye | Scaled from the [Neptune 4 Plus user manual V1.5](https://m.media-amazon.com/images/I/C1ET4wr73HL.pdf) | Likely. Too short for the 680 mm cross bracing |
-| Toolhead cable | 0.8 m on the Type-C version | [Electus Distribution](https://www.electusdistribution.com.au/replacement-extruder-cable-type-c-nep-plus/p/002385/) | One source. An older ribbon cable version exists, length not found |
+| Toolhead cable | Both of our printers have the older ribbon version, length not published. The Type-C version is 0.8 m. **The route drawn in v14 needs about 1.9 m** | [Electus Distribution](https://www.electusdistribution.com.au/replacement-extruder-cable-type-c-nep-plus/p/002385/) for the 0.8 m. Elegoo sells the [ribbon version for the Plus](https://us.elegoo.com/products/extruder-cables-for-neptune-4-series) without giving a length. The 1.9 m is added up from the v14 model | The ribbon is probably close to 0.8 m too, as it does the same job. Measure it |
 
 Hephaestus also publishes a power supply and board box, but its author warns that the holes do not line up, so v14 does not use it.
 
@@ -47,5 +47,5 @@ Hephaestus also publishes a power supply and board box, but its author warns tha
 3. Bare X profile, which must be at least 455 mm, and the four Neptune Y profiles.
 4. Bed power board: outside size and holes.
 5. Power supply and main board: hole spacing.
-6. Toolhead cable: ribbon or Type-C on each printer, and its length.
+6. Toolhead ribbon cable: its length from plug to plug, the number of wires, and the plug type at each end.
 7. Hotend heater wattage. Sources give 50, 60 and 80 W. With the 320 W bed and about 19 W of fan bar, an 80 W heater would pass the supply's 400 W.

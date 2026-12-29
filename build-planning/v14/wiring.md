@@ -8,7 +8,7 @@ Draft, 27 December 2026. Uses one ZNP-K1 board and one 400 W PSU, both under the
 | Y motor | Motor B, rear **left** (belt B, upper) | About 1 m of extension |
 | Z motor | Left pair of Z motors | Two motors on one output, as stock |
 | E1 socket (new TMC2209) | Right pair of Z motors | Pins used by Hephaestus on the Neptune 4 Max: step PB1, dir PB2, enable PB0, UART PB6. Confirm on your board |
-| Toolhead cable | Stock toolhead | Needs a loop from the rear top. Check that it reaches every corner |
+| Toolhead cable | Stock toolhead | Ribbon version on both donors. The route drawn (board, up the rear corner, post, loop to the head) needs about 1.9 m: 1.3 m fixed and 0.6 m of loop. The stock ribbon is very likely too short, so it needs an extension or a main board mounted higher at the back. It also carries the hotend heater current, so do not extend it with thinner wire |
 | Bed power board (ZNP-MOS25) | Between the PSU and the bed | The Plus switches its bed through this separate board. Take it from the donor, with its control lead to the mainboard |
 | Bed heater | Stock 320 bed, from the bed power board | 24 V, 320 W, so about 13 A. Reuse the stock cable or the same thickness. Leave about 650 mm free above the deck for the 385 mm of travel, with strain relief at both ends |
 | FAN3 header (pin PC9) | Rear fan bar, two 6025 blowers | 24 V. About 0.4 A each, going by a compatible replacement fan. Stock wiring runs the bar in parallel with the part fan through its top switch; FAN3 lets the slicer control it. About 1.2 m of cable. Check plug and polarity on your board |
